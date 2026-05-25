@@ -1,10 +1,12 @@
 import { Stack, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
-import { ScrollView, StyleSheet } from "react-native";
+import { Image, ScrollView, StyleSheet } from "react-native";
 
 interface Pokemon {
-  name: string;
-  image: string;
+  sprites: {
+    front_default: string;
+    back_default: string;
+  };
   imageBack: string;
   types: PokemonType[];
   abilibies: PokemonAbilities[];
@@ -47,27 +49,42 @@ const colorsByType = {
 
 const Details = () => {
   const params = useLocalSearchParams();
-  const [pokemonDetails, setPokemonDetails] = useState<Pokemon[]>([]);
+  const [pokemonDetails, setPokemonDetails] = useState<Pokemon | null>(null);
 
-  useEffect(() => {
-    fetchPokemonByName();
-  }, []);
-
-  async function fetchPokemonByName() {
+  async function fetchPokemons() {
     try {
       const response = await fetch(
-        `https://pokeapi.co/api/v2/pokemon/` + params.name,
+        "https://pokeapi.co/api/v2/pokemon/" + params.name,
       );
       const data = await response.json();
+
+      setPokemonDetails(data);
     } catch (e) {
       console.log(e);
     }
   }
 
+  useEffect(() => {
+    fetchPokemons();
+  }, []);
+
   return (
     <>
       <Stack.Screen options={{ title: params.name as string }} />
-      <ScrollView contentContainerStyle={{ gap: 16, padding: 16 }}></ScrollView>
+      <ScrollView contentContainerStyle={{ gap: 16, padding: 16 }}>
+        {pokemonDetails && (
+          <>
+            <Image
+              source={{ uri: pokemonDetails.sprites.front_default }}
+              style={{ width: 100, height: 100 }}
+            />
+            <Image
+              source={{ uri: pokemonDetails.sprites.back_default }}
+              style={{ width: 100, height: 100 }}
+            />
+          </>
+        )}
+      </ScrollView>
     </>
   );
 };
