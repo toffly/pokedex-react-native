@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
-import { Image, ScrollView, StyleSheet } from "react-native";
+import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 
 interface Pokemon {
   sprites: {
@@ -9,7 +9,7 @@ interface Pokemon {
   };
   imageBack: string;
   types: PokemonType[];
-  abilibies: PokemonAbilities[];
+  abilities: PokemonAbilities[];
 }
 
 interface PokemonAbilities {
@@ -49,7 +49,7 @@ const colorsByType = {
 
 const Details = () => {
   const params = useLocalSearchParams();
-  const [pokemonDetails, setPokemonDetails] = useState<Pokemon | null>(null);
+  const [pokemonDetails, setPokemonDetails] = useState<Pokemon>();
 
   async function fetchPokemons() {
     try {
@@ -58,7 +58,7 @@ const Details = () => {
       );
       const data = await response.json();
 
-      setPokemonDetails(data);
+      return setPokemonDetails(data);
     } catch (e) {
       console.log(e);
     }
@@ -68,12 +68,30 @@ const Details = () => {
     fetchPokemons();
   }, []);
 
+  if (!pokemonDetails) {
+    return (
+      <>
+        <Stack.Screen options={{ title: params.name as string }} />
+        <ScrollView contentContainerStyle={{ gap: 16, padding: 16 }}>
+          <Text>Loading...</Text>
+        </ScrollView>
+      </>
+    );
+  }
+
   return (
     <>
       <Stack.Screen options={{ title: params.name as string }} />
       <ScrollView contentContainerStyle={{ gap: 16, padding: 16 }}>
-        {pokemonDetails && (
-          <>
+        <View style={{ width: "100%" }}>
+          <Text style={styles.name}>{params.name}</Text>
+          <Text style={styles.type}>{pokemonDetails.types[0].type.name}</Text>
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "center",
+            }}
+          >
             <Image
               source={{ uri: pokemonDetails.sprites.front_default }}
               style={{ width: 100, height: 100 }}
@@ -82,8 +100,15 @@ const Details = () => {
               source={{ uri: pokemonDetails.sprites.back_default }}
               style={{ width: 100, height: 100 }}
             />
-          </>
-        )}
+          </View>
+          {pokemonDetails.abilities.map((ab: any) => (
+            <>
+              <Text style={styles.type} key={ab.ability.name}>
+                {ab.ability.name}
+              </Text>
+            </>
+          ))}
+        </View>
       </ScrollView>
     </>
   );
